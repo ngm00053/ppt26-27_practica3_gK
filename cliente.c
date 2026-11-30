@@ -38,7 +38,7 @@ int main(int* argc, char* argv[])
 	struct sockaddr_in server_in4;
 	struct sockaddr_in6 server_in6;
 	int address_size = sizeof(server_in4);
-	char buffer_in[1024], buffer_out[1024], input[1024];   //in almacena datos recibidos del servidor y out el mensaje que vamos a mandar al servidor
+	char buffer_in[1024], buffer_out[4096], input[1024];   //in almacena datos recibidos del servidor y out el mensaje que vamos a mandar al servidor
 	int received = 0, sent = 0;                            //input almacena lo que introduce el usuario por teclado
 	int status;
 	char option;
@@ -195,14 +195,36 @@ int main(int* argc, char* argv[])
 							char to[1024] = "";
 							char from[1024] = "";
 
-							printf("CLIENTE> Introduzca el asunto: ");
-							gets_s(subject, sizeof(subject));
+							do {
+								printf("CLIENTE> Introduzca el asunto: ");
+								gets_s(subject, sizeof(subject));
 
-							printf("CLIENTE> Introduzca el remitente: ");
-							gets_s(from, sizeof(from));
+								if (strlen(subject) > 989) {
+									printf("CLIENTE> El asunto es demasiado largo. Intentelo de nuevo.\r\n");
+								}
+							} while (strlen(subject) > 989);
 
-							printf("CLIENTE> Introduzca el destinatario: ");
-							gets_s(to, sizeof(to));
+						
+						
+							do {
+								printf("CLIENTE> Introduzca el remitente: ");
+								gets_s(from, sizeof(from));
+
+								if (strlen(from) > 992) {
+									printf("CLIENTE> El remitente es demasiado largo. Intentelo de nuevo.\r\n");
+								}
+							} while (strlen(from) > 992);
+
+
+							do {
+								printf("CLIENTE> Introduzca el destinatario: ");
+								gets_s(to, sizeof(to));
+
+								if (strlen(to) > 994) {
+									printf("CLIENTE> El destinatario es demasiado largo. Intentelo de nuevo.\r\n");
+								}
+							} while (strlen(to) > 994);
+							
 
 							// Construir las cabeceras y la línea vacía
 							sprintf_s(buffer_out, sizeof(buffer_out), "Subject: %s%sFrom: %s%sTo: %s%s%s", subject, CRLF, from, CRLF, to, CRLF, CRLF);
@@ -210,17 +232,23 @@ int main(int* argc, char* argv[])
 							headers = 1;
 						}
 						else {
-							printf("CLIENTE: Introduzca la línea del mensaje ('.' para terminar): ");
-							gets_s(input, sizeof(input));
+							do {
+								printf("CLIENTE> Introduzca la línea del mensaje ('.' para terminar): ");
+								gets_s(input, sizeof(input));
 
-							//Enviar la línea introducida seguida de CRLF
+								if (strlen(input) > 998) {
+									printf("CLIENTE> La linea es demasiado larga. Intentelo de nuevo.\r\n");
+								}
+
+							} while (strlen(input) > 998);
+
+							// Enviar la línea introducida seguida de CRLF
 							sprintf_s(buffer_out, sizeof(buffer_out), "%s%s", input, CRLF);
 
 							// Comprobar si el usuario ha terminado el mensaje
 							if (strcmp(input, ".") == 0) {
 								sending = 0;
 							}
-
 						}
 						break;
 
