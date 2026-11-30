@@ -72,7 +72,7 @@ int main(int* argc, char* argv[])
 	}
 	//Fin: Inicialización Windows sockets
 
-	printf("**************\r\nCLIENTE TCP SENCILLO SOBRE IPv4 o IPv6\r\n*************\r\n");
+	printf("**************\r\nCLIENTE SMTP SOBRE IPv4 o IPv6\r\n*************\r\n");
 
 	do {
 		printf("CLIENTE> ¿Qué versión de IP desea usar? 6 para IPv6, 4 para IPv4 [por defecto] ");
@@ -257,7 +257,15 @@ int main(int* argc, char* argv[])
 						// Reiniciar la transacción SMTP actual
 						sprintf_s(buffer_out, sizeof(buffer_out), "%s%s", RSET, CRLF);
 						break;
+
+					case S_QUIT:
+						// Finalizar la sesión SMTP
+						sprintf_s(buffer_out, sizeof(buffer_out), "%s%s", QUIT, CRLF);
+						break;
+
 					}
+
+					
 					
 					
 
@@ -272,7 +280,7 @@ int main(int* argc, char* argv[])
                                                                                        //SOCKET or SOCKET_ERROR (-1) if an error occurs.
 						if (sent == SOCKET_ERROR) {
 							printf("CLIENT> Error sending data: %d\r\n", WSAGetLastError());
-							status = S_QUIT;
+							status = S_EXIT;
 							continue;// La sentencia continue hace que la ejecución dentro de un
 									 // bucle salte hasta la comprobación del mismo.
 						}
@@ -292,11 +300,11 @@ int main(int* argc, char* argv[])
 							DWORD error = WSAGetLastError();
 							if (received < 0) {
 								printf("CLIENTE> Error %d en la recepción de datos\r\n", error);
-								status = S_QUIT;
+								status = S_EXIT;
 							}
 							else {
 								printf("CLIENTE> Conexión con el servidor cerrada\r\n");
-								status = S_QUIT;
+								status = S_EXIT;
 							}
 						}
 						else {
@@ -314,6 +322,10 @@ int main(int* argc, char* argv[])
 							case S_HELO:
 								if (strncmp(buffer_in, ST250, 3) == 0) {
 									status = S_MAIL;
+								}
+								else {
+									printf("CLIENTE> El servidor no ha aceptado el comando HELO\r\n");
+									status = S_QUIT;
 								}
 								break;
 							case S_MAIL:
@@ -357,6 +369,10 @@ int main(int* argc, char* argv[])
 								if (strncmp(buffer_in, ST354, 3) == 0) {
 									status = S_WRITE;
 								}
+								else {
+									printf("CLIENTE> El servidor no ha aceptado el comando DATA\r\n");
+									status = S_RESET;
+								}
 								break;
 
 
@@ -367,7 +383,9 @@ int main(int* argc, char* argv[])
 									status = S_MAIL;
 								}
 								else {
-									printf("CLIENTE> Error al enviar el correo\r\n");
+									printf("CLIENTE> El servidor no ha aceptado el correo\r\n");
+									headers = 0;
+									status = S_RESET;
 								}
 								break;
 
@@ -391,13 +409,14 @@ int main(int* argc, char* argv[])
 								else {
 									printf("CLIENTE> Respuesta inesperada al comando QUIT\r\n");
 								}
+								status = S_EXIT;
 								break;
 							}
 
 
 						}
 					}
-				} while (status != S_QUIT);
+				} while (status != S_EXIT);
 			}
 			else {
 				int error_code = WSAGetLastError();

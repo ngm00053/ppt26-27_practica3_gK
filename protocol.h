@@ -6,7 +6,7 @@
  * Universidad de Jaén
  *
  *******************************************************
- * Práctica 1
+ * Práctica 3
  *******************************************************
  * Fichero: protocol.h
  * Versión: 4.1
@@ -52,6 +52,7 @@
 #define S_WRITE 5
 #define S_QUIT 6
 #define S_RESET 7
+#define S_EXIT 8
 
 
 //PUERTO DEL SERVICIO
