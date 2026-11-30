@@ -185,7 +185,7 @@ int main(int* argc, char* argv[])
 						break;
 
 					case S_WRITE:
-					{
+
 						sending = 1;
 
 						//TAREA 4: CONTROLAR SI SE HAN ENVIADO LAS CABECERAS
@@ -204,8 +204,8 @@ int main(int* argc, char* argv[])
 								}
 							} while (strlen(subject) > 989);
 
-						
-						
+
+
 							do {
 								printf("CLIENTE> Introduzca el remitente: ");
 								gets_s(from, sizeof(from));
@@ -224,7 +224,7 @@ int main(int* argc, char* argv[])
 									printf("CLIENTE> El destinatario es demasiado largo. Intentelo de nuevo.\r\n");
 								}
 							} while (strlen(to) > 994);
-							
+
 
 							// Construir las cabeceras y la línea vacía
 							sprintf_s(buffer_out, sizeof(buffer_out), "Subject: %s%sFrom: %s%sTo: %s%s%s", subject, CRLF, from, CRLF, to, CRLF, CRLF);
@@ -252,8 +252,14 @@ int main(int* argc, char* argv[])
 						}
 						break;
 
+
+					case S_RESET:
+						// Reiniciar la transacción SMTP actual
+						sprintf_s(buffer_out, sizeof(buffer_out), "%s%s", RSET, CRLF);
+						break;
 					}
-					}
+					
+					
 
 					if (status != S_INIT) {
 						sent = send(sockfd, buffer_out, (int)strlen(buffer_out), 0);   //SOCKET Sends the PDU stored in buffer_out to the server through TCP.
@@ -329,7 +335,16 @@ int main(int* argc, char* argv[])
 										status = S_RCPT;
 									}
 									else {
-										status = S_DATA;
+										printf("CLIENTE> ¿Desea enviar el correo o cancelar la transaccion? (E/C): ");
+										option = _getche();
+										printf("\r\n");
+
+										if (option == 'c' || option == 'C') {
+											status = S_RESET;
+										}
+										else {
+											status = S_DATA;
+										}
 									}
 								}
 								else {
@@ -353,6 +368,18 @@ int main(int* argc, char* argv[])
 								}
 								else {
 									printf("CLIENTE> Error al enviar el correo\r\n");
+								}
+								break;
+
+							case S_RESET:
+								if (strncmp(buffer_in, ST250, 3) == 0) {
+									printf("CLIENTE> Transaccion SMTP reiniciada correctamente\r\n");
+									headers = 0;
+									status = S_MAIL;
+								}
+								else {
+									printf("CLIENTE> Error al reiniciar la transaccion SMTP\r\n");
+									status = S_QUIT;
 								}
 								break;
 

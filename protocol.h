@@ -30,8 +30,8 @@
 #define RCPT "RCPT TO:"
 #define DATA "DATA"
 #define QUIT "QUIT"
-#define ECHO "ECHO"
-#define ROOM "ROOM" //Comando creado para la tarea 4
+#define RSET "RSET"
+
 
 
 // RESPUESTAS A COMANDOS DE APLICACION
@@ -51,6 +51,7 @@
 #define S_DATA 4
 #define S_WRITE 5
 #define S_QUIT 6
+#define S_RESET 7
 
 
 //PUERTO DEL SERVICIO
